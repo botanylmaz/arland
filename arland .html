@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arland Can Takip</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+    }
+    #setup {
+      margin: 20px;
+    }
+    #game {
+      display: flex;
+      flex-wrap: wrap;
+      height: 90vh;
+    }
+    .player {
+      flex: 1 0 50%;
+      border: 1px solid #333;
+      margin: 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 2em;
+      background: #fff;
+    }
+    .player h2 {
+      margin: 0 0 10px 0;
+    }
+    .buttons {
+      margin-top: 20px;
+    }
+    .buttons button {
+      font-size: 1.5em;
+      margin: 0 10px;
+      padding: 10px 20px;
+    }
+    .lost {
+      color: red;
+      font-weight: bold;
+      font-size: 2em;
+    }
+    @media (max-width: 800px) {
+      .player {
+        flex: 1 0 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="setup">
+    <label>Oyuncu Sayısı: 
+      <select id="playerCount">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select>
+    </label>
+    <label>Başlangıç Canı: 
+      <input type="number" id="startHealth" value="10" min="1" max="20">
+    </label>
+    <button onclick="startGame()">Başlat</button>
+  </div>
+
+  <div id="game"></div>
+
+  <script>
+    function startGame() {
+      const count = parseInt(document.getElementById('playerCount').value);
+      const health = parseInt(document.getElementById('startHealth').value);
+      const gameDiv = document.getElementById('game');
+      gameDiv.innerHTML = '';
+
+      for(let i=1; i<=count; i++){
+        const playerDiv = document.createElement('div');
+        playerDiv.classList.add('player');
+        playerDiv.id = 'player' + i;
+        playerDiv.dataset.health = health;
+
+        playerDiv.innerHTML = `
+          <h2>Oyuncu ${i}</h2>
+          <div class="health">${health}</div>
+          <div class="buttons">
+            <button onclick="changeHealth(${i}, 1)">+</button>
+            <button onclick="changeHealth(${i}, -1)">-</button>
+          </div>
+        `;
+        gameDiv.appendChild(playerDiv);
+      }
+      adjustLayout(count);
+    }
+
+    function adjustLayout(count) {
+      const players = document.querySelectorAll('.player');
+      players.forEach(p => {
+        if(count === 2) p.style.flex = '1 0 50%';
+        if(count === 3) p.style.flex = '1 0 33.33%';
+        if(count === 4) p.style.flex = '1 0 50%';
+        if(count === 5) p.style.flex = '1 0 33.33%';
+        if(count === 6) p.style.flex = '1 0 33.33%';
+      });
+    }
+
+    function changeHealth(id, delta) {
+      const player = document.getElementById('player'+id);
+      if(player.dataset.health <= 0) return;
+      player.dataset.health = Math.max(0, parseInt(player.dataset.health) + delta);
+      const healthDiv = player.querySelector('.health');
+      if(player.dataset.health == 0){
+        healthDiv.innerHTML = '<span class="lost">Kaybettiniz!</span>';
+      } else {
+        healthDiv.textContent = player.dataset.health;
+      }
+    }
+  </script>
+</body>
+</html>
